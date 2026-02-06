@@ -1,0 +1,26 @@
+[Unit]
+Description=StoryVerse Frontend Vite Application
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/storyverse-frontend
+ExecStart=/bin/bash -c 'export NVM_DIR="/root/.nvm" && [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" && npm run start -- --host'
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=storyverse-frontend
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Environment variables
+Environment="NODE_ENV=production"
+Environment="PORT=3000"
+
+# Resource limits (optional)
+# LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: storyverse-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: storyverse
+      MYSQL_USER: storyverse
+      MYSQL_PASSWORD: StOrYvErSe!2
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./storyverse-server/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - storyverse-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  storyverse-server:
+    build:
+      context: ./storyverse-server
+      dockerfile: Dockerfile
+    container_name: storyverse-server
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/storyverse?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: storyverse
+      SPRING_DATASOURCE_PASSWORD: StOrYvErSe!2
+      JWT_SECRET: storyverse-super-secret-key-change-this-in-production-2024-very-long-secret
+      PASSWORD_ENCRYPTION_KEY: StoryVerse2025SecurePasswordKey!@
+    ports:
+      - "8080:8080"
+    networks:
+      - storyverse-network
+    volumes:
+      - ./storyverse-server/uploads:/app/uploads
+    restart: unless-stopped
+
+networks:
+  storyverse-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
